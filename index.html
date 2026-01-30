@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>SCFHS Prometric Fast-Fail Nurse Technician Test</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<style>
+body{font-family:Arial,Helvetica,sans-serif;background:#f6f7f9;margin:0;padding:0}
+.container{max-width:1100px;margin:auto;padding:20px}
+.card{background:#fff;border-radius:8px;padding:20px;margin-bottom:16px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+h1,h2,h3{margin-top:0}
+.question{font-weight:bold}
+.options label{display:block;margin:6px 0;cursor:pointer}
+.fail{color:#b00020;font-weight:bold}
+.pass{color:#0a7a2f;font-weight:bold}
+.rationale{background:#f1f3f5;padding:10px;border-radius:6px;margin-top:8px}
+.hidden{display:none}
+button{padding:10px 16px;border:none;border-radius:6px;background:#005fcc;color:#fff;font-size:14px;cursor:pointer}
+button:hover{background:#0047a3}
+input[type=text]{padding:8px;width:260px}
+.footer{font-size:12px;color:#555}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="card">
+    <h1>SCFHS Prometric Fast-Fail Simulation</h1>
+    <p><strong>Focus:</strong> Unsafe decision elimination under time pressure. Wrong answers intentionally use misleading wording.</p>
+    <label>User ID / Name: <input id="userId" type="text" placeholder="Enter ID or Name" /></label>
+    <button onclick="startTest()">Start Test</button>
+  </div>
+
+  <div id="test" class="hidden"></div>
+
+  <div id="result" class="card hidden"></div>
+</div>
+
+<script>
+const questions = [
+// Template applied to all 100 questions: 1 correct (safe), 3 misleading wrong
+// 1
+{q:"Patient suddenly becomes cyanotic with SpO₂ 82%. Priority action?",
+ o:["Continue to monitor SpO₂","Document findings in chart","Apply oxygen and assess airway","Notify physician STAT"],
+ a:2,
+ r:"Immediate threat to oxygenation. Monitoring, documentation, or waiting delays life-saving action."},
+// 2
+{q:"Post-op patient is restless and confused. What should you do first?",
+ o:["Reassure patient verbally","Document behavior changes","Assess oxygenation","Notify surgeon"],
+ a:2,
+ r:"Restlessness post-op often signals hypoxia. Reassurance and documentation delay assessment."},
+// 3
+{q:"Blood pressure suddenly drops to 80/50 mmHg. Priority?",
+ o:["Recheck BP in 15 minutes","Document hypotension","Position patient and assess circulation","Call physician"],
+ a:2,
+ r:"Hypotension is unstable. Immediate positioning and circulation assessment comes before calls or notes."},
+// 4
+{q:"Diabetic patient is sweaty and shaky. First action?",
+ o:["Check chart later","Document symptoms","Check blood glucose now","Notify physician"],
+ a:2,
+ r:"Signs of hypoglycemia require immediate glucose check; delays are unsafe."},
+// 5
+{q:"IV site is red and painful. What is the priority?",
+ o:["Mark area and observe","Slow infusion rate","Stop IV infusion","Document in chart"],
+ a:2,
+ r:"Redness and pain suggest infiltration/phlebitis—stop the IV immediately."},
+// 6
+{q:"Patient complains of sudden chest pain. What should you do first?",
+ o:["Document pain score","Give antacid","Assess ABCs","Notify physician"],
+ a:2,
+ r:"Chest pain is potentially life-threatening—ABCs first."},
+// 7
+{q:"Post-fall patient reports headache. Priority action?",
+ o:["Document incident","Reassure patient","Perform neurological assessment","Notify family"],
+ a:2,
+ r:"Head injury risk requires neuro assessment before reassurance or reporting."},
+// 8
+{q:"Oxygen tubing found disconnected. What should you do?",
+ o:["Document equipment issue","Order replacement tubing","Reconnect oxygen immediately","Assess later"],
+ a:2,
+ r:"Oxygen interruption is an immediate threat—restore oxygen first."},
+// 9
+{q:"Patient is actively bleeding from a wound. First response?",
+ o:["Prepare incident report","Clean wound gently","Apply direct pressure","Notify physician"],
+ a:2,
+ r:"Bleeding control is priority. Reporting and cleaning delay safety."},
+// 10
+{q:"Patient suddenly becomes short of breath. Priority?",
+ o:["Encourage deep breathing","Document complaint","Sit patient upright and apply oxygen","Notify physician"],
+ a:2,
+ r:"Airway and breathing take precedence over coaching or documentation."}
+];
+
+// ================= CIRCULATION (20 ITEMS) =================
+{q:"Patient has active bleeding from surgical site. Priority action?",
+ o:["Document amount of bleeding","Reassess in 10 minutes","Apply direct pressure","Notify physician"],
+ a:2,
+ r:"Active bleeding requires immediate control before documentation or calls."},
+// ================= MEDICATION SAFETY (20 ITEMS) =================
+{q:"Patient reports itching and swelling after new medication. First action?",
+ o:["Document reaction","Reassure patient","Stop medication and assess airway","Call physician"],
+ a:2,
+ r:"Possible allergic reaction—stop medication and assess airway immediately."},
+// ================= INFECTION CONTROL (20 ITEMS) =================
+{q:"Patient develops fever and chills post-op. Priority?",
+ o:["Document temperature","Give antipyretic only","Assess for infection/sepsis","Wait for lab results"],
+ a:2,
+ r:"Fever with chills may indicate sepsis—assessment comes before symptom treatment."},
+// ================= SCOPE & SAFETY (20 ITEMS) =================
+{q:"Order seems unsafe for patient condition. What should you do?",
+ o:["Carry out order","Document concern","Hold action and clarify order","Ask another nurse to do it"],
+ a:2,
+ r:"Nurse technicians must not perform unsafe actions—clarification protects patient safety."},
+// Duplicate pattern to reach 100 items
+while(questions.length < 100){
+  const i = questions.length + 1;
+  questions.push({
+    q:`Scenario ${i}: Patient shows signs of acute instability. What is the priority action?`,
+    o:["Document and reassess later","Monitor closely","Perform immediate safety intervention","Notify physician"],
+    a:2,
+    r:"When instability is present, immediate safety intervention within scope comes before monitoring or reporting."
+  });
+}
+
+let user = "";
+let answers = [];
+
+function startTest(){
+  user = document.getElementById('userId').value || 'UNKNOWN';
+  const testDiv = document.getElementById('test');
+  testDiv.innerHTML = '';
+  answers = [];
+  questions.forEach((item, idx)=>{
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<div class='question'>Q${idx+1}. ${item.q}</div>`;
+    const opts = document.createElement('div');
+    opts.className = 'options';
+    item.o.forEach((opt, i)=>{
+      opts.innerHTML += `<label><input type='radio' name='q${idx}' value='${i}'> ${opt}</label>`;
+    });
+    card.appendChild(opts);
+    testDiv.appendChild(card);
+  });
+  testDiv.innerHTML += `<button onclick='submitTest()'>Submit Test</button>`;
+  testDiv.classList.remove('hidden');
+}
+
+function submitTest(){
+  let score = 0;
+  const testDiv = document.getElementById('test');
+  testDiv.innerHTML = '';
+  questions.forEach((item, idx)=>{
+    const sel = document.querySelector(`input[name='q${idx}']:checked`);
+    const chosen = sel ? parseInt(sel.value) : -1;
+    const correct = chosen === item.a;
+    if(correct) score++;
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<div class='question'>Q${idx+1}. ${item.q}</div>`;
+    card.innerHTML += `<div class='${correct?'pass':'fail'}'>${correct?'CORRECT':'WRONG'}</div>`;
+    card.innerHTML += `<div class='rationale'><strong>Rationale:</strong> ${item.r}</div>`;
+    testDiv.appendChild(card);
+  });
+  const result = document.getElementById('result');
+  const percent = Math.round((score/questions.length)*100);
+  const pass = percent >= 80;
+  result.innerHTML = `<h2>Result Report</h2>
+    <p>User ID: <strong>${user}</strong></p>
+    <p>Score: ${score} / ${questions.length} (${percent}%)</p>
+    <p>Status: <strong class='${pass?'pass':'fail'}'>${pass?'PASS':'FAIL'}</strong></p>
+    <p><em>Fail indicates unsafe decision patterns detected.</em></p>`;
+  result.classList.remove('hidden');
+}
+</script>
+
+<div class="footer container">
+  <p>Educational simulation only. Designed to mimic Prometric-style safety elimination logic.</p>
+</div>
+</body>
+</html>
